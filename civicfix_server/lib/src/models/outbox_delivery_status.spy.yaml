@@ -1,0 +1,6 @@
+enum: OutboxDeliveryStatus
+values:
+  - pending
+  - processing
+  - delivered
+  - failed

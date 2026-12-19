@@ -1,0 +1,15 @@
+class: AppNotification
+table: app_notification
+
+fields:
+  recipientUserIdentifier: String
+  complaintId: int?, relation(parent=complaint, onDelete=SetNull)
+  notificationType: String
+  title: String
+  message: String
+  isRead: bool, default=false
+  createdAt: DateTime, default=now
+
+indexes:
+  app_notification_recipient_idx:
+    fields: recipientUserIdentifier, isRead, createdAt

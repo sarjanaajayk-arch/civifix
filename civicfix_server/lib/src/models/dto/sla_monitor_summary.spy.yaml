@@ -1,0 +1,7 @@
+class: SlaMonitorSummary
+
+fields:
+  scannedCount: int
+  warningEventsCreated: int
+  breachEventsCreated: int
+  escalationEventsCreated: int

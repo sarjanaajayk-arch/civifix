@@ -1,0 +1,15 @@
+class: DuplicateGroup
+table: duplicate_group
+
+fields:
+  groupCode: String, unique
+  cityId: int, relation(parent=city, onDelete=Restrict)
+  wardId: int, relation(parent=ward, onDelete=Restrict)
+  canonicalComplaintId: int?
+  issueCategory: String?
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  duplicate_group_city_ward_idx:
+    fields: cityId, wardId

@@ -1,0 +1,15 @@
+class: AssignmentHistory
+table: assignment_history
+
+fields:
+  complaintId: int, relation(parent=complaint, onDelete=Cascade)
+  previousOfficerId: int?, relation(parent=officer, onDelete=SetNull)
+  newOfficerId: int?, relation(parent=officer, onDelete=SetNull)
+  assignedByUserIdentifier: String
+  isManualOverride: bool, default=false
+  reason: String
+  timestamp: DateTime, default=now
+
+indexes:
+  assignment_history_complaint_time_idx:
+    fields: complaintId, timestamp

@@ -1,0 +1,7 @@
+class: OutboxDispatchSummary
+
+fields:
+  attempted: int
+  delivered: int
+  failed: int
+  skipped: int

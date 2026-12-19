@@ -1,0 +1,15 @@
+class: CreateComplaintRequest
+
+fields:
+  clientRequestId: String?
+  cityId: int
+  wardId: int
+  departmentId: int?
+  title: String
+  description: String
+  issueCategory: String
+  reportedSeverity: SeverityLevel
+  latitude: double
+  longitude: double
+  address: String?
+  publicImpactScore: int?

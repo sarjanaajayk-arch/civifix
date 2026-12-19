@@ -1,0 +1,6 @@
+exception: CivicException
+
+fields:
+  code: String
+  message: String
+  field: String?

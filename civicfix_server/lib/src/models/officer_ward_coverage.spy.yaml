@@ -1,0 +1,15 @@
+class: OfficerWardCoverage
+table: officer_ward_coverage
+
+fields:
+  officerId: int, relation(parent=officer, onDelete=Cascade)
+  wardId: int, relation(parent=ward, onDelete=Cascade)
+  isPrimary: bool, default=false
+  createdAt: DateTime, default=now
+
+indexes:
+  officer_ward_unique_idx:
+    fields: officerId, wardId
+    unique: true
+  officer_ward_ward_idx:
+    fields: wardId

@@ -1,0 +1,18 @@
+class: DepartmentDashboardSummary
+
+fields:
+  cityId: int
+  departmentId: int
+  totalComplaints: int
+  submittedCount: int
+  acceptedCount: int
+  scheduledCount: int
+  inProgressCount: int
+  resolvedCount: int
+  rejectedCount: int
+  unassignedCount: int
+  overdueCount: int
+  manualReviewCount: int
+  criticalOpenCount: int
+  highOpenCount: int
+  officerWorkloads: List<OfficerWorkloadSummary>

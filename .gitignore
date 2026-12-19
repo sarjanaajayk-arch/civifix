@@ -1,0 +1,32 @@
+# Files and directories created by pub
+.dart_tool/
+.packages
+
+# Pubspec overrides
+pubspec_overrides.yaml
+
+# Agents
+.dart_skills/
+.agents/
+.claude/
+.gemini/
+.cursor/
+.vscode/mcp.json
+.codex/
+.mcp.json
+
+# Serverpod Cloud CLI
+.scloud/
+
+# App Studio local runtime state
+.appstudio/
+
+# Environment secrets (keep .env.example committed)
+.env
+.env.local
+.env.*.local
+
+# Local docker-compose with generated dev database passwords
+civicfix_server/docker-compose.yaml
+.vscode/tasks.json
+.github/workflows/tests.yml

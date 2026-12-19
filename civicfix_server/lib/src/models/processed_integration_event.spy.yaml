@@ -1,0 +1,9 @@
+class: ProcessedIntegrationEvent
+table: processed_integration_event
+
+fields:
+  eventId: String, unique
+  route: String
+  payloadHash: String
+  responseJson: String
+  processedAt: DateTime, default=now

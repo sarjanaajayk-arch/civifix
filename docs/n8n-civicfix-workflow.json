@@ -1,0 +1,133 @@
+{
+  "name": "CivicFix - AI Complaint Analysis (Sanitized Template)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "civicfix/events",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "13e25fe7-4259-453f-8b4d-62631506dc9b",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "civicfix-events"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.N8N_WEBHOOK_SECRET;\nif (!secret) {\n  throw new Error('N8N_WEBHOOK_SECRET is not configured in n8n');\n}\n\nconst item = $input.first();\nconst headers = item.json.headers || {};\n\nconst getHeader = (name) => {\n  const key = Object.keys(headers).find((k) => k.toLowerCase() === name.toLowerCase());\n  return key ? String(headers[key]).trim() : '';\n};\n\nconst timestamp = getHeader('x-civicfix-timestamp');\nconst eventId = getHeader('x-civicfix-event-id');\nconst providedSig = getHeader('x-civicfix-signature').toLowerCase();\n\nif (!timestamp || !eventId || !providedSig) {\n  throw new Error('Missing required CivicFix signature headers');\n}\n\nconst tsNum = Number(timestamp);\nconst nowSec = Math.floor(Date.now() / 1000);\nif (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > 300) {\n  throw new Error('Webhook timestamp is expired or outside allowed 300s clock skew');\n}\n\n// Prefer exact raw request bytes (enable Webhook -> Options -> Raw Body: true)\nlet rawBody = '';\nif (item.binary && item.binary.data) {\n  const buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n  rawBody = buf.toString('utf8');\n} else if (typeof item.json.rawBody === 'string') {\n  rawBody = item.json.rawBody;\n} else {\n  throw new Error('Raw request body unavailable. Enable Webhook node -> Options -> Raw Body.');\n}\n\nconst expectedHex = crypto\n  .createHmac('sha256', secret)\n  .update(`${timestamp}.${eventId}.${rawBody}`)\n  .digest('hex');\nconst expectedPrefixed = `sha256=${expectedHex}`;\nconst candidate = providedSig.startsWith('sha256=') ? providedSig : `sha256=${providedSig}`;\n\nconst a = Buffer.from(expectedPrefixed, 'utf8');\nconst b = Buffer.from(candidate, 'utf8');\nif (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n  throw new Error('Invalid outbound webhook HMAC-SHA256 signature');\n}\n\nconst envelope = JSON.parse(rawBody);\nreturn [{ json: { envelope, headers: { eventId, timestamp } } }];"
+      },
+      "id": "a1b2c3d4-1111-4000-8000-000000000001",
+      "name": "Verify Inbound HMAC",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst envelope = input.envelope ?? input.body ?? input;\nconst data = envelope.data ?? envelope;\n\nif (envelope.eventType && envelope.eventType !== 'complaint.created') {\n  // Only run Gemini complaint analysis for complaint.created events\n  return [];\n}\n\nconst complaintId = Number(data.complaintId);\nif (!Number.isInteger(complaintId) || complaintId <= 0) {\n  throw new Error('Missing or invalid complaintId in webhook payload');\n}\n\nlet reportedSeverity = String(data.reportedSeverity ?? 'moderate').trim().toLowerCase();\nif (reportedSeverity === 'medium') {\n  reportedSeverity = 'moderate';\n}\nif (!['low', 'moderate', 'high', 'critical'].includes(reportedSeverity)) {\n  reportedSeverity = 'moderate';\n}\n\nreturn [{\n  json: {\n    eventId: envelope.eventId ?? null,\n    eventType: envelope.eventType ?? 'complaint.created',\n    complaintId,\n    trackingCode: data.trackingCode ?? null,\n    cityId: data.cityId ?? null,\n    wardId: data.wardId ?? null,\n    title: String(data.title ?? '').trim(),\n    description: String(data.description ?? '').trim(),\n    issueCategory: String(data.issueCategory ?? '').trim(),\n    address: String(data.address ?? '').trim(),\n    reportedSeverity,\n  }\n}];"
+      },
+      "id": "c54f26e4-6fc4-47ea-b90b-35fcf8770ccc",
+      "name": "Normalize Complaint Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `Analyze this CivicFix civic complaint and respond ONLY with a JSON object (no markdown fences).\n\nTitle: ${$json.title}\nDescription: ${$json.description}\nCategory: ${$json.issueCategory}\nAddress: ${$json.address}\nReported Severity: ${$json.reportedSeverity}\n\nRequired JSON fields:\n- detectedCategory (short snake_case string)\n- suggestedDepartmentCode (one of: ROADS, WATER, SAN, DRAIN, LIGHT)\n- suggestedSeverity (one of: low, moderate, high, critical)\n- confidence (number from 0.0 to 1.0)\n- summary (1-2 concise factual sentences)\n- tags (array of 2-5 short lowercase strings)\n- suggestedAction (1 concise actionable sentence)\n\nRules: Do not invent facts. Never downgrade safety-critical hazards.` }] }], generationConfig: { responseMimeType: 'application/json' } }) }}",
+        "options": {}
+      },
+      "id": "d2e3f4a5-2222-4000-8000-000000000002",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.N8N_CALLBACK_SECRET;\nif (!secret) {\n  throw new Error('N8N_CALLBACK_SECRET is not configured in n8n');\n}\n\n// Retrieve original complaint metadata from Normalize Complaint Data (NOT from Gemini output)\nconst original = $('Normalize Complaint Data').first().json;\nconst complaintId = Number(original.complaintId);\nif (!Number.isInteger(complaintId) || complaintId <= 0) {\n  throw new Error('Valid complaintId is missing from Normalize Complaint Data');\n}\n\nconst geminiResponse = $input.first().json;\nlet geminiText = geminiResponse.candidates?.[0]?.content?.parts?.[0]?.text;\nif (!geminiText) {\n  throw new Error('Gemini response text not found in candidates[0].content.parts[0].text');\n}\n\n// Strip optional markdown code fences if Gemini wraps JSON\ngeminiText = String(geminiText).trim()\n  .replace(/^```(?:json)?\\s*/i, '')\n  .replace(/\\s*```$/i, '')\n  .trim();\n\nconst ai = JSON.parse(geminiText);\n\nlet severity = String(ai.suggestedSeverity || '').trim().toLowerCase();\nif (severity === 'medium') {\n  severity = 'moderate';\n}\nif (!['low', 'moderate', 'high', 'critical'].includes(severity)) {\n  throw new Error('Invalid suggestedSeverity from Gemini: ' + severity);\n}\n\nconst confidence = Number(ai.confidence);\nif (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) {\n  throw new Error('Invalid AI confidence score: ' + ai.confidence);\n}\n\nconst allowedDepts = ['ROADS', 'WATER', 'SAN', 'DRAIN', 'LIGHT'];\nconst rawDept = String(ai.suggestedDepartmentCode || '').trim().toUpperCase();\nconst suggestedDepartmentCode = allowedDepts.includes(rawDept) ? rawDept : null;\n\nconst tags = Array.isArray(ai.tags)\n  ? ai.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean)\n  : [];\n\nconst timestamp = Math.floor(Date.now() / 1000).toString();\nconst eventId = crypto.randomUUID();\n\nconst callbackBody = {\n  complaintId,\n  detectedCategory: String(ai.detectedCategory || original.issueCategory || 'general').trim(),\n  ...(suggestedDepartmentCode ? { suggestedDepartmentCode } : {}),\n  suggestedSeverity: severity,\n  confidence,\n  summary: String(ai.summary || '').trim(),\n  tags,\n  suggestedAction: String(ai.suggestedAction || '').trim(),\n  modelMetadata: 'gemini-2.5-flash via n8n',\n  autoAssign: true\n};\n\n// Sign the EXACT raw JSON string sent in the HTTP Request node\nconst rawBody = JSON.stringify(callbackBody);\nconst signature = crypto\n  .createHmac('sha256', secret)\n  .update(`${timestamp}.${eventId}.${rawBody}`)\n  .digest('hex');\n\nreturn [{\n  json: {\n    callbackBodyJson: rawBody,\n    timestamp,\n    eventId,\n    signature: `sha256=${signature}`\n  }\n}];"
+      },
+      "id": "e3f4a5b6-3333-4000-8000-000000000003",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8082/api/integrations/n8n/complaint-analysis",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-CivicFix-Timestamp",
+              "value": "={{$json.timestamp}}"
+            },
+            {
+              "name": "X-CivicFix-Event-Id",
+              "value": "={{$json.eventId}}"
+            },
+            {
+              "name": "X-CivicFix-Signature",
+              "value": "={{$json.signature}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{$json.callbackBodyJson}}",
+        "options": {}
+      },
+      "id": "f4a5b6c7-4444-4000-8000-000000000004",
+      "name": "send AI analysis to civifix",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Verify Inbound HMAC", "type": "main", "index": 0 }]]
+    },
+    "Verify Inbound HMAC": {
+      "main": [[{ "node": "Normalize Complaint Data", "type": "main", "index": 0 }]]
+    },
+    "Normalize Complaint Data": {
+      "main": [[{ "node": "HTTP Request", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request": {
+      "main": [[{ "node": "Code in JavaScript", "type": "main", "index": 0 }]]
+    },
+    "Code in JavaScript": {
+      "main": [[{ "node": "send AI analysis to civifix", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,6 @@
+enum: DuplicateRelationType
+values:
+  - exact
+  - suspected
+  - sameIncident
+  - mergedIntoCanonical

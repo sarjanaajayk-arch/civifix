@@ -1,0 +1,19 @@
+class: AuditLog
+table: audit_log
+
+fields:
+  actorUserIdentifier: String
+  action: String
+  entityType: String
+  entityId: String
+  cityId: int?
+  departmentId: int?
+  detailsJson: String?
+  reason: String?
+  createdAt: DateTime, default=now
+
+indexes:
+  audit_log_entity_idx:
+    fields: entityType, entityId, createdAt
+  audit_log_city_dept_time_idx:
+    fields: cityId, departmentId, createdAt

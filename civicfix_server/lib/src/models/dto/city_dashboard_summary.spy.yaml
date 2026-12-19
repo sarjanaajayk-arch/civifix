@@ -1,0 +1,14 @@
+class: CityDashboardSummary
+
+fields:
+  cityId: int
+  cityName: String
+  departmentCount: int
+  wardCount: int
+  activeOfficerCount: int
+  totalComplaints: int
+  openComplaints: int
+  resolvedComplaints: int
+  overdueComplaints: int
+  unassignedComplaints: int
+  criticalOpenComplaints: int

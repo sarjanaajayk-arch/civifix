@@ -1,0 +1,17 @@
+class: OfficerWorkloadSummary
+
+fields:
+  officerId: int
+  userProfileId: int
+  fullName: String
+  designation: String
+  cityId: int
+  departmentId: int
+  maxActiveComplaints: int
+  activeComplaintCount: int
+  resolvedComplaintCount: int
+  workloadRatio: double
+  isAvailable: bool
+  isActive: bool
+  coveredWardIds: List<int>
+  lastAssignedAt: DateTime?

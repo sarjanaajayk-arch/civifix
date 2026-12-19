@@ -1,0 +1,82 @@
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+admin:
+  - getPlatformDashboard:
+  - getCityDashboard:
+  - listCities:
+  - createCity:
+  - updateCity:
+  - listDepartments:
+  - createDepartment:
+  - updateDepartment:
+  - listWards:
+  - createWard:
+  - updateWard:
+  - updateUserRole:
+  - upsertOfficer:
+  - setOfficerWardCoverage:
+  - listOfficers:
+  - upsertSlaPolicy:
+  - listSlaPolicies:
+  - viewAuditLogs:
+  - listOutboxEvents:
+  - retryFailedAutomationEvents:
+  - runSlaMonitor:
+  - seedHyderabadDemoData:
+complaint:
+  - listNearbyPublicComplaints:
+  - listReferenceCities:
+  - listReferenceDepartments:
+  - listReferenceWards:
+  - createComplaint:
+  - getMyComplaints:
+  - getComplaintDetails:
+  - getComplaintByTrackingCode:
+  - getComplaintStatusHistory:
+  - submitFeedback:
+  - createAttachmentUploadDescription:
+  - verifyAttachmentUpload:
+  - getAttachmentDownloadUrl:
+department:
+  - listDepartmentComplaints:
+  - getAssignedComplaints:
+  - getDepartmentDashboard:
+  - listDepartmentOfficers:
+  - acceptComplaint:
+  - scheduleComplaint:
+  - startComplaintWork:
+  - resolveComplaint:
+  - rejectComplaint:
+  - reassignComplaint:
+  - overrideComplaintSeverity:
+  - linkDuplicateComplaint:
+  - getSlaAlerts:
+notification:
+  - getMyNotifications:
+  - markNotificationAsRead:
+  - markAllNotificationsAsRead:
+officer:
+  - getMyWorkload:
+  - getMyAssignedComplaints:
+  - updateWorkProgress:
+  - createResolutionUploadDescription:
+  - verifyResolutionUpload:
+profile:
+  - getMyProfile:
+  - completeMyProfile:
+  - updateMyProfile:
+greeting:
+  - hello:

@@ -1,0 +1,11 @@
+class: City
+table: city
+
+fields:
+  name: String
+  code: String
+  state: String
+  countryCode: String
+  timezone: String
+  isActive: bool
+  createdAt: DateTime

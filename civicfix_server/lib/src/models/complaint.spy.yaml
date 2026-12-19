@@ -1,0 +1,71 @@
+class: Complaint
+table: complaint
+
+fields:
+  trackingCode: String, unique
+  clientRequestId: String?
+  reporterUserIdentifier: String
+  cityId: int, relation(parent=city, onDelete=Restrict)
+  departmentId: int?, relation(parent=department, onDelete=SetNull)
+  wardId: int, relation(parent=ward, onDelete=Restrict)
+  title: String
+  description: String
+  issueCategory: String
+  reportedSeverity: SeverityLevel
+  verifiedSeverity: SeverityLevel?
+  aiSuggestedSeverity: SeverityLevel?
+  aiSuggestedDepartmentCode: String?
+  aiSuggestedCategory: String?
+  aiConfidence: double?
+  aiSummary: String?
+  aiTagsJson: String?
+  aiSuggestedAction: String?
+  aiModelMetadata: String?
+  aiAnalyzedAt: DateTime?
+  needsManualReview: bool, default=false
+  manualReviewReason: String?
+  latitude: double
+  longitude: double
+  address: String?
+  status: ComplaintStatus, default=submitted
+  priorityScore: int, default=0
+  severityBaseScore: int, default=0
+  independentReportCount: int, default=1
+  publicImpactScore: int, default=0
+  waitingTimeScore: int, default=0
+  assignedOfficerId: int?, relation(parent=officer, onDelete=SetNull)
+  duplicateGroupId: int?, relation(parent=duplicate_group, onDelete=SetNull)
+  isCanonicalReport: bool, default=true
+  escalationLevel: EscalationLevel, default=none
+  lastEscalatedAt: DateTime?
+  slaResponseDueAt: DateTime?
+  slaResolutionDueAt: DateTime?
+  submittedAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  acceptedAt: DateTime?
+  scheduledAt: DateTime?
+  inProgressAt: DateTime?
+  resolvedAt: DateTime?
+  resolutionNotes: String?
+  rejectionReason: String?
+  reassignmentReason: String?
+
+indexes:
+  complaint_idempotency_idx:
+    fields: reporterUserIdentifier, clientRequestId
+    unique: true
+    nulls_distinct: true
+  complaint_reporter_submitted_idx:
+    fields: reporterUserIdentifier, submittedAt
+  complaint_city_dept_status_priority_idx:
+    fields: cityId, departmentId, status, priorityScore
+  complaint_city_ward_status_idx:
+    fields: cityId, wardId, status
+  complaint_officer_status_idx:
+    fields: assignedOfficerId, status
+  complaint_geo_idx:
+    fields: cityId, latitude, longitude
+  complaint_duplicate_group_idx:
+    fields: duplicateGroupId
+  complaint_sla_due_idx:
+    fields: status, slaResolutionDueAt

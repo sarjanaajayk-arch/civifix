@@ -1,0 +1,10 @@
+class: PriorityBreakdown
+
+fields:
+  effectiveSeverity: SeverityLevel
+  severityBaseScore: int
+  independentReportCount: int
+  independentReportPoints: int
+  publicImpactPoints: int
+  waitingTimePoints: int
+  totalScore: int

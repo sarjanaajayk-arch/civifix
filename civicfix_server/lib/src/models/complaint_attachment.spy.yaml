@@ -1,0 +1,18 @@
+class: ComplaintAttachment
+table: complaint_attachment
+
+fields:
+  complaintId: int, relation(parent=complaint, onDelete=Cascade)
+  uploadedByUserIdentifier: String
+  storageId: String, default='private'
+  storagePath: String, unique
+  fileName: String
+  contentType: String
+  purpose: String, default='evidence'
+  isVerified: bool, default=false
+  sizeBytes: int?
+  createdAt: DateTime, default=now
+
+indexes:
+  complaint_attachment_complaint_idx:
+    fields: complaintId, purpose

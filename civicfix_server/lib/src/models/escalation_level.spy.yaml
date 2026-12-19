@@ -1,0 +1,7 @@
+enum: EscalationLevel
+values:
+  - none
+  - warning
+  - level1
+  - level2
+  - critical

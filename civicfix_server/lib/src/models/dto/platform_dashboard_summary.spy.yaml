@@ -1,0 +1,14 @@
+class: PlatformDashboardSummary
+
+fields:
+  totalCities: int
+  totalDepartments: int
+  totalWards: int
+  totalOfficers: int
+  totalComplaints: int
+  openComplaints: int
+  resolvedComplaints: int
+  overdueComplaints: int
+  pendingOutboxEvents: int
+  failedOutboxEvents: int
+  cities: List<CityDashboardSummary>

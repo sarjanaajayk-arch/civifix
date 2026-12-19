@@ -1,0 +1,20 @@
+class: PublicComplaintSummary
+
+fields:
+  id: int
+  trackingCode: String
+  cityId: int
+  departmentId: int?
+  wardId: int
+  title: String
+  issueCategory: String
+  effectiveSeverity: SeverityLevel
+  status: ComplaintStatus
+  priorityScore: int
+  independentReportCount: int
+  latitude: double
+  longitude: double
+  address: String?
+  submittedAt: DateTime
+  updatedAt: DateTime
+  resolvedAt: DateTime?

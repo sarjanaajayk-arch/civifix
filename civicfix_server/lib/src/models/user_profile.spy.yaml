@@ -1,0 +1,20 @@
+class: UserProfile
+table: user_profile
+
+fields:
+  authUserIdentifier: String, unique
+  fullName: String
+  phoneNumber: String?
+  role: CivicRole, default=citizen
+  cityId: int?, relation(parent=city, onDelete=SetNull)
+  departmentId: int?, relation(parent=department, onDelete=SetNull)
+  wardId: int?, relation(parent=ward, onDelete=SetNull)
+  isActive: bool, default=true
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  user_profile_role_city_idx:
+    fields: role, cityId
+  user_profile_dept_idx:
+    fields: departmentId

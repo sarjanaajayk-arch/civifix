@@ -1,0 +1,11 @@
+class: ComplaintDetailResponse
+
+fields:
+  complaint: Complaint
+  statusHistory: List<ComplaintStatusHistory>
+  attachments: List<ComplaintAttachment>
+  assignmentHistory: List<AssignmentHistory>
+  feedback: CitizenFeedback?
+  linkedDuplicateCount: int
+  effectiveSeverity: SeverityLevel
+  isStaffView: bool

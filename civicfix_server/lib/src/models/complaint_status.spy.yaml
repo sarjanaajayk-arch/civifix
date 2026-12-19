@@ -1,0 +1,9 @@
+enum: ComplaintStatus
+values:
+  - submitted
+  - accepted
+  - scheduled
+  - inProgress
+  - resolved
+  - reassigned
+  - rejected

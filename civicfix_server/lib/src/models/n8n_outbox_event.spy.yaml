@@ -1,0 +1,23 @@
+class: N8nOutboxEvent
+table: n8n_outbox_event
+
+fields:
+  eventId: String, unique
+  eventType: String
+  aggregateType: String
+  aggregateId: String
+  payloadJson: String
+  deliveryStatus: OutboxDeliveryStatus, default=pending
+  attemptCount: int, default=0
+  maxAttempts: int, default=5
+  createdAt: DateTime, default=now
+  lastAttemptAt: DateTime?
+  nextAttemptAt: DateTime?
+  deliveredAt: DateTime?
+  lastError: String?
+
+indexes:
+  n8n_outbox_status_next_idx:
+    fields: deliveryStatus, nextAttemptAt
+  n8n_outbox_aggregate_idx:
+    fields: aggregateType, aggregateId

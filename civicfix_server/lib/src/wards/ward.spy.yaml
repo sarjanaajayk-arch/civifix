@@ -1,0 +1,13 @@
+class: Ward
+table: ward
+
+fields:
+  cityId: int
+  name: String
+  code: String
+  circleName: String?
+  centerLatitude: double?
+  centerLongitude: double?
+  boundaryGeoJson: String?
+  isActive: bool
+  createdAt: DateTime

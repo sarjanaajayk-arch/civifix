@@ -1,0 +1,21 @@
+class: Officer
+table: officer
+
+fields:
+  userProfileId: int, relation(parent=user_profile, onDelete=Cascade)
+  cityId: int, relation(parent=city, onDelete=Restrict)
+  departmentId: int, relation(parent=department, onDelete=Restrict)
+  designation: String
+  maxActiveComplaints: int, default=10
+  isAvailable: bool, default=true
+  isActive: bool, default=true
+  lastAssignedAt: DateTime?
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  officer_user_profile_unique_idx:
+    fields: userProfileId
+    unique: true
+  officer_city_dept_active_idx:
+    fields: cityId, departmentId, isActive, isAvailable

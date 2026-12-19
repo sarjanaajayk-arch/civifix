@@ -1,0 +1,21 @@
+class: DuplicateReportLink
+table: duplicate_report_link
+
+fields:
+  duplicateGroupId: int, relation(parent=duplicate_group, onDelete=Cascade)
+  canonicalComplaintId: int, relation(parent=complaint, onDelete=Cascade)
+  duplicateComplaintId: int, relation(parent=complaint, onDelete=Cascade)
+  relationType: DuplicateRelationType
+  similarityScore: double?
+  linkedByUserIdentifier: String
+  notes: String?
+  createdAt: DateTime, default=now
+
+indexes:
+  duplicate_link_duplicate_unique_idx:
+    fields: duplicateComplaintId
+    unique: true
+  duplicate_link_group_idx:
+    fields: duplicateGroupId
+  duplicate_link_canonical_idx:
+    fields: canonicalComplaintId

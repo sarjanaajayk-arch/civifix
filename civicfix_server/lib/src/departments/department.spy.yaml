@@ -1,0 +1,10 @@
+class: Department
+table: department
+
+fields:
+  cityId: int
+  name: String
+  code: String
+  description: String?
+  isActive: bool
+  createdAt: DateTime

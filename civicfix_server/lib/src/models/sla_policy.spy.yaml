@@ -1,0 +1,21 @@
+class: SlaPolicy
+table: sla_policy
+
+fields:
+  cityId: int, relation(parent=city, onDelete=Cascade)
+  departmentId: int?, relation(parent=department, onDelete=Cascade)
+  severity: SeverityLevel
+  responseTargetMinutes: int
+  resolutionTargetMinutes: int
+  warningThresholdPercent: int, default=75
+  isActive: bool, default=true
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  sla_policy_lookup_idx:
+    fields: cityId, departmentId, severity, isActive
+  sla_policy_unique_scope_idx:
+    fields: cityId, departmentId, severity
+    unique: true
+    nulls_distinct: false

@@ -1,0 +1,19 @@
+class: NearbyComplaintFilter
+
+fields:
+  cityId: int?
+  wardId: int?
+  minLatitude: double?
+  maxLatitude: double?
+  minLongitude: double?
+  maxLongitude: double?
+  centerLatitude: double?
+  centerLongitude: double?
+  radiusKm: double?
+  severity: SeverityLevel?
+  category: String?
+  status: ComplaintStatus?
+  fromDate: DateTime?
+  toDate: DateTime?
+  limit: int?
+  offset: int?

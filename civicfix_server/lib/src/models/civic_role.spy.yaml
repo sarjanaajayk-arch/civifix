@@ -1,0 +1,6 @@
+enum: CivicRole
+values:
+  - citizen
+  - officer
+  - departmentAdmin
+  - superAdmin

@@ -1,0 +1,15 @@
+class: ComplaintStatusHistory
+table: complaint_status_history
+
+fields:
+  complaintId: int, relation(parent=complaint, onDelete=Cascade)
+  previousStatus: ComplaintStatus?
+  newStatus: ComplaintStatus
+  changedByUserIdentifier: String
+  reason: String?
+  notes: String?
+  timestamp: DateTime, default=now
+
+indexes:
+  status_history_complaint_time_idx:
+    fields: complaintId, timestamp

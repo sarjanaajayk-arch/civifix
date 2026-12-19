@@ -1,0 +1,6 @@
+enum: SeverityLevel
+values:
+  - low
+  - moderate
+  - high
+  - critical

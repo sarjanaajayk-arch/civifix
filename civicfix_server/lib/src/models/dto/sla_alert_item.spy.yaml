@@ -1,0 +1,17 @@
+class: SlaAlertItem
+
+fields:
+  complaintId: int
+  trackingCode: String
+  cityId: int
+  departmentId: int?
+  wardId: int
+  status: ComplaintStatus
+  effectiveSeverity: SeverityLevel
+  escalationLevel: EscalationLevel
+  slaResponseDueAt: DateTime?
+  slaResolutionDueAt: DateTime?
+  isBreached: bool
+  isApproaching: bool
+  isUnassigned: bool
+  minutesRemaining: int?

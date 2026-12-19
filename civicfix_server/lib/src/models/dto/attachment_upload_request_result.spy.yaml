@@ -1,0 +1,7 @@
+class: AttachmentUploadRequestResult
+
+fields:
+  attachmentId: int
+  storageId: String
+  storagePath: String
+  uploadDescription: String

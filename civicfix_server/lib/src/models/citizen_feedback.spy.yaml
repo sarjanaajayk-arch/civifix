@@ -1,0 +1,14 @@
+class: CitizenFeedback
+table: citizen_feedback
+
+fields:
+  complaintId: int, relation(parent=complaint, onDelete=Cascade)
+  citizenUserIdentifier: String
+  rating: int
+  comments: String?
+  createdAt: DateTime, default=now
+
+indexes:
+  citizen_feedback_unique_idx:
+    fields: complaintId, citizenUserIdentifier
+    unique: true
